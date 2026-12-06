@@ -3407,6 +3407,7 @@ function render() {
       const label = control.textContent;
       control.setAttribute('aria-label', label);
       control.title = label;
+      if (scene.title === 'O dva roky později' && label === 'Pojmenuj slepice') { control.classList.add('hen-launch'); continue; }
       control.textContent = label === 'Zpět' ? '‹' : (label === 'Přehrát repliku' || label === 'Přehrát celé vysílání' || label === 'Přehrát celý dialog') ? '↻' : '›';
     }
   }
