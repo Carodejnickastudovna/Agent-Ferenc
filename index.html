@@ -1948,7 +1948,16 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
   };
   const speak = () => {
     if (attempt !== playback) return;
-    const voiceClip = recordedVoiceClips.get(speaker + '\u0000' + words);
+    let voiceClip = recordedVoiceClips.get(speaker + '\u0000' + words);
+    let voiceRemainder = '';
+    if (!voiceClip && speaker === 'Eržika') {
+      const prefix = 'Eržika' + '\u0000';
+      const match = [...recordedVoiceClips.entries()].find(([key]) => key.startsWith(prefix) && words.startsWith(key.slice(prefix.length) + ' '));
+      if (match) {
+        voiceClip = match[1];
+        voiceRemainder = words.slice(match[0].length - prefix.length).trim();
+      }
+    }
     if (voiceClip) {
       const [src, start, end] = voiceClip;
       const voice = recordedVoiceAudio;
@@ -1962,6 +1971,15 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
         clearTimeout(voiceWatchdog);
         voice.pause();
         voice.onloadedmetadata = voice.onended = voice.ontimeupdate = voice.onerror = null;
+        if (voiceRemainder) {
+          if (!narration || typeof SpeechSynthesisUtterance === 'undefined') return showError();
+          const remainder = new SpeechSynthesisUtterance(voiceRemainder);
+          remainder.lang = locale;
+          remainder.onend = () => { if (attempt === playback && typeof afterSpeech === 'function') afterSpeech(); };
+          remainder.onerror = event => { if (event.error !== 'canceled' && event.error !== 'interrupted') showError(); };
+          narration.speak(remainder);
+          return;
+        }
         if (attempt === playback && typeof afterSpeech === 'function') afterSpeech();
       };
       const failVoice = () => {
