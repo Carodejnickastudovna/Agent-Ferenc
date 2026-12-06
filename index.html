@@ -286,14 +286,21 @@ main.harec-practice{max-width:640px}
 .quiz.hen-quiz section{background:#161b17e8}
 .hen-sprites[hidden]{display:none}
 .hen-sprites{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
-.hen-runner{position:absolute;width:clamp(58px,19vw,108px);height:auto;object-fit:contain;filter:drop-shadow(0 3px 4px #0009)}
-.hen-runner-a{bottom:38%;animation:hen-dash 8s linear infinite}
-.hen-runner-b{bottom:53%;width:clamp(48px,15vw,86px);animation:hen-dash 11s linear -3s infinite}
-.hen-runner-c{bottom:27%;width:clamp(52px,17vw,94px);animation:hen-dash 9.5s linear -6s infinite}
+.hen-runner{position:absolute;display:block;width:clamp(60px,19vw,108px);height:auto;padding:0;border:0;background:transparent;cursor:pointer;animation-name:hen-dash;animation-timing-function:linear;animation-iteration-count:infinite;filter:drop-shadow(0 3px 4px #0009)}
+.hen-runner img{display:block;width:100%;height:auto;object-fit:contain}
+.hen-label{position:absolute;left:52%;top:52%;transform:translate(-50%,-50%);padding:2px 6px;border:1px solid #f4e3ba;border-radius:5px;background:#1a211de8;color:#fff4df;font:900 clamp(12px,3vw,16px)/1.2 monospace;letter-spacing:.08em;box-shadow:0 2px 5px #000a}
+.hen-runner-1{bottom:25%;animation-duration:10s;animation-delay:-8s}
+.hen-runner-2{bottom:38%;width:clamp(55px,17vw,96px);animation-duration:12s;animation-delay:-3s}
+.hen-runner-3{bottom:52%;animation-duration:9s;animation-delay:-5s}
+.hen-runner-4{bottom:65%;width:clamp(52px,16vw,90px);animation-duration:13s;animation-delay:-10s}
+.hen-runner-5{bottom:32%;animation-duration:11s;animation-delay:-1s}
+.hen-runner-6{bottom:46%;width:clamp(55px,17vw,96px);animation-duration:14s;animation-delay:-7s}
+.hen-runner-7{bottom:59%;animation-duration:10s;animation-delay:-4s}
+.hen-runner-8{bottom:19%;width:clamp(52px,16vw,90px);animation-duration:12s;animation-delay:-9s}
 @keyframes hen-dash{0%{left:-20%;transform:translateY(0)}18%{transform:translateY(-8px)}38%{transform:translateY(0)}61%{transform:translateY(-7px)}82%{transform:translateY(0)}100%{left:110%;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.hen-runner{animation-duration:20s!important}}
 </style></head><body>
-<main id="game"><header><strong>AGENT FERENC</strong><div class="toolbar"><button id="back" type="button">Zpět o krok</button><button id="captions" aria-pressed="false">Titulky</button><button id="skip" type="button" aria-label="Přeskočit scénu (jen pro Kíšu)" title="Přeskočit scénu (jen pro Kíšu)">Přeskočit</button><button id="menu">Menu</button></div></header><figure class="art" id="illustration"><img id="art" alt=""><div id="hen-sprites" class="hen-sprites" hidden aria-hidden="true"><img class="hen-runner hen-runner-a" alt=""><img class="hen-runner hen-runner-b" alt=""><img class="hen-runner hen-runner-c" alt=""></div><button type="button" id="train-note" class="train-note" aria-label="Otevřít zmuchlaný papírek" hidden></button><div id="storeroom" class="storeroom" hidden><span class="cellar" aria-hidden="true"><span class="radio-signal"></span></span><button type="button" id="door-toggle" class="door-toggle" aria-label="Otevřít dveře skladu utopenců" aria-expanded="false"><span class="door-frame" aria-hidden="true"><span class="door-leaf"><span class="door-sign">SKLAD UTOPENCŮ</span><span class="door-note">Na obloze táhnou mraky,<br>vyser se a táhni taky.</span><span class="door-handle"></span></span></span></button><button type="button" id="radio-knob" class="radio-knob" aria-label="Otočit čudlíkem vysílačky, 0 ze 2" hidden></button></div><div class="bubble" id="bubble" aria-hidden="true"></div></figure><section id="panel"><h1>Velké přeladění</h1><p>Tahle obrazovka zůstane vidět, pokud otevřeš HTML v náhledu, který nespouští skripty. Hru otevři v prohlížeči nebo v prohlížeči místních HTML souborů s podporou JavaScriptu.</p><noscript><p>Hra potřebuje povolený JavaScript.</p></noscript></section></main>
+<main id="game"><header><strong>AGENT FERENC</strong><div class="toolbar"><button id="back" type="button">Zpět o krok</button><button id="captions" aria-pressed="false">Titulky</button><button id="skip" type="button" aria-label="Přeskočit scénu (jen pro Kíšu)" title="Přeskočit scénu (jen pro Kíšu)">Přeskočit</button><button id="menu">Menu</button></div></header><figure class="art" id="illustration"><img id="art" alt=""><div id="hen-sprites" class="hen-sprites" hidden aria-label="Pobíhající slepice"></div><button type="button" id="train-note" class="train-note" aria-label="Otevřít zmuchlaný papírek" hidden></button><div id="storeroom" class="storeroom" hidden><span class="cellar" aria-hidden="true"><span class="radio-signal"></span></span><button type="button" id="door-toggle" class="door-toggle" aria-label="Otevřít dveře skladu utopenců" aria-expanded="false"><span class="door-frame" aria-hidden="true"><span class="door-leaf"><span class="door-sign">SKLAD UTOPENCŮ</span><span class="door-note">Na obloze táhnou mraky,<br>vyser se a táhni taky.</span><span class="door-handle"></span></span></span></button><button type="button" id="radio-knob" class="radio-knob" aria-label="Otočit čudlíkem vysílačky, 0 ze 2" hidden></button></div><div class="bubble" id="bubble" aria-hidden="true"></div></figure><section id="panel"><h1>Velké přeladění</h1><p>Tahle obrazovka zůstane vidět, pokud otevřeš HTML v náhledu, který nespouští skripty. Hru otevři v prohlížeči nebo v prohlížeči místních HTML souborů s podporou JavaScriptu.</p><noscript><p>Hra potřebuje povolený JavaScript.</p></noscript></section></main>
 <dialog id="settings"><h2>Menu hry</h2><p>Postup se ukládá v tomto prohlížeči.</p><div class="buttons"><button type="button" id="harec-menu">Procvičování HAREC A</button><button id="restart">Začít znovu od začátku</button><button id="close" class="primary">Pokračovat</button></div></dialog>
 <script>const harecData = {
   "prefix": [
@@ -1634,7 +1641,7 @@ add('O dva roky později','balkan-farma',[
  ['Eržika','Jo, byla jsem u sousedů. Sousedka nebyla doma, tak jsem jí čorkla podprdu.'],
  ['Eržika','Je mi trochu velká, ale večer ti ji ukážu. Chceš?']
 ]);
-add('Pojmenuj slepice','balkan-farma',[''],{mode:'hen-prefix',goal:5});
+add('Pojmenuj slepice','balkan-farma',[''],{mode:'hen-prefix'});
 add('A žili spolu šťastně až do smrti',null,['']);
 const prefixes = [
  ['I','Itálie'],['HA','Maďarsko'],['OK','Česko'],['DL','Německo'],['SP','Polsko'],
@@ -1734,6 +1741,7 @@ try {
   }
   if (currentSave === null && Number.isInteger(saved?.scene) && saved.scene >= trainSceneIndex) saved.scene++;
   if (saved && Number.isInteger(saved.scene) && scenes[saved.scene]) state = {...fresh(), ...saved};
+  if (!state.finished && scenes[state.scene]?.title === 'A žili spolu šťastně až do smrti') { state.scene = scenes.findIndex(scene => scene.title === 'Pojmenuj slepice'); state.playing = true; state.question = null; state.feedback = null; }
   if(state.finished && scenes[state.scene].title==='Odlet'){state.finished=false;state.scene=scenes.findIndex(s=>s.title==='V letadle');state.line=0;}
   if(state.finished && scenes[state.scene].title==='U Davida doma') {state.finished=false;state.line=0;}
   if (scenes[state.scene].art === 'fronta') state.line = 0;
@@ -1936,7 +1944,7 @@ function nextScene() {
   const special = {'O dva roky později':'Pojmenuj slepice','Horacio přisedá':'Chvilka v hospodě','Chvilka v hospodě':'Nedělní luštění','Nedělní luštění':'Za dveřmi','Za dveřmi':'Zpátky z toalety','Zpátky z toalety':'Ulička ke skladu','Ulička ke skladu':'Dveře skladu','Dveře skladu':'Sklad utopenců','Na letišti':'Odlet','Odlet':'V letadle','V letadle':'Autobusem z letiště','Autobusem z letiště':'O dva roky později'};
   const title = special[current.title] ?? (current.quiz?.mode === 'postal-road' ? 'U přepážky' : destinations[current.art]);
   const next = title ? scenes.findIndex(scene => scene.title === title) : previous + 1;
-  const finished = current.title === 'Zpátky u piva' || current.title === 'A žili spolu šťastně až do smrti';
+  const finished = current.title === 'Zpátky u piva' || current.title === 'A žili spolu šťastně až do smrti' || scenes[next]?.title === 'A žili spolu šťastně až do smrti';
   const enterHenGame = scenes[next]?.quiz?.mode === 'hen-prefix';
   state = {...fresh(), scene:finished ? previous : next, playing:enterHenGame, finished};
   commit();
@@ -1949,7 +1957,7 @@ function commit(includeQuizIntro = false) {
 }
 function progressQuiz(quiz) {
   const finalArchive = quiz.mode === 'archive' && state.seen.length === 5;
-  const courseComplete = quiz.mode === 'archive' ? finalArchive && state.correct >= quiz.goal :
+  const courseComplete = quiz.mode === 'hen-prefix' ? false : quiz.mode === 'archive' ? finalArchive && state.correct >= quiz.goal :
     state.correct >= quiz.goal;
   if (courseComplete) return nextScene();
   state.feedback = null;
@@ -1975,6 +1983,10 @@ function rangeQuestion() {
   state.question = {code, meaning, mode:'range', answer:code, choices, prompt:'Najdi prefix pro ' + meaning + '!'};
   return state.question;
 }
+function henPoForm(country) {
+  const forms = {'Řecko':'Řecku','Česko':'Česku','Itálie':'Itálii','Maďarsko':'Maďarsku','Německo':'Německu','Polsko':'Polsku','Slovensko':'Slovensku','Rakousko':'Rakousku','Nizozemsko':'Nizozemsku','Španělsko':'Španělsku','Bulharsko':'Bulharsku','Norsko':'Norsku','Švédsko':'Švédsku','Finsko':'Finsku','Dánsko':'Dánsku','Rumunsko':'Rumunsku'};
+  return forms[country] ?? country;
+}
 function selectQuestion(quiz) {
   if (state.question) {
     const staleGreekPrompt = quiz.mode === 'interrogation' && !state.feedback
@@ -1984,10 +1996,11 @@ function selectQuestion(quiz) {
   }
   if (quiz.mode === 'hen-prefix') {
     const remaining = storyPrefixDeck.filter(([code]) => !state.seen.includes(code));
-    const items = remaining.length ? remaining : storyPrefixDeck;
+    const looped = storyPrefixDeck.filter(([code]) => code !== state.recent.at(-1));
+    const items = remaining.length ? remaining : looped.length ? looped : storyPrefixDeck;
     const [code, meaning] = items[Math.floor(Math.random() * items.length)];
-    const alternatives = shuffle(storyPrefixDeck.filter(([other]) => other !== code)).slice(0,3).map(([other]) => other);
-    state.question = {code, meaning, category:'prefix', mode:'hen-prefix', answer:code, choices:shuffle([code,...alternatives]), prompt:`Tahle slepice přicestovala z ${meaning}. Jaký prefix dostane jako jméno?`};
+    const alternatives = shuffle(storyPrefixDeck.filter(([other]) => other !== code)).slice(0,7).map(([other]) => other);
+    state.question = {code, meaning, category:'prefix', mode:'hen-prefix', answer:code, choices:shuffle([code,...alternatives]), prompt:`Tahle slepice se jmenuje po ${henPoForm(meaning)}. Klikni na ni!`};
     return state.question;
   }
   const pool = questionPool(quiz);
@@ -2578,7 +2591,31 @@ function erzikaSpeakCurrent(){let b=state.busQuiz;if(!b||b.done)return;let q=erz
 function erzikaTalk(words,after){let img=document.getElementById('erzika-animated');if(!img)return;clearInterval(erzikaAnimTimer);let i=0;let seq=[0,1,2,3,4,2,1,3,4,9,10,11];erzikaAnimTimer=setInterval(()=>{if(!img.isConnected){clearInterval(erzikaAnimTimer);return;}img.src=erzikaFrames[seq[i++%seq.length]];},170);let ended=false;const finish=()=>{if(ended)return;ended=true;clearInterval(erzikaAnimTimer);if(!img.isConnected)return;img.src=erzikaFrames[0];after?.();};playLine(false,['Eržika',words],finish);setTimeout(finish,Math.max(3000,words.length*85+1800));}
 function erzikaBusView(panel){let b=state.busQuiz??=erzikaBusInit();let wrap=node('section','','erz-bus');let img=node('img');img.id='erzika-animated';img.src=erzikaFrames[0];img.alt='Eržika';wrap.append(node('small',`ERŽIČIN SOUKROMÝ VÝSLECH • ${b.correct}/30`),img);let bubble=node('div','','erz-bubble');wrap.append(bubble);panel.append(wrap);if(b.done){bubble.textContent='Tak hotovo, brouku. A teď si konečně můžeme povídat o pocitech.';wrap.append(button('Pokračovat',nextScene,true));return;}let q=erzikaBusQuestion(b);let prompt=q.personal?q.entry[0]:q.text;bubble.textContent=prompt;let grid=node('div','','erz-options');let locked=false;const respond=(answer,j)=>{if(locked)return;locked=true;for(let el of grid.querySelectorAll('button,input'))el.disabled=true;let good=q.personal|| (q.mode===1?answer===q.country:q.valid.includes(answer.trim().toUpperCase()));let feedback=q.personal?q.entry[2][j]:good?['Správně, šikulko.','Ty jsi tak chytrej.','Výborně, brouku.'][b.correct%3]:'Ale brouku, soustřeď se. Správně je '+(q.mode===1?q.country:q.code)+'.';bubble.textContent=feedback;erzikaTalk(feedback,()=>{if(q.personal){b.personal++;b.index++;}else if(good){b.correct++;b.index++;}else b.wrong++;if(b.correct===30&&b.personal===15)b.done=true;save(false);render();if(!b.done)erzikaSpeakCurrent();else erzikaTalk('Tak hotovo, brouku. A teď si konečně můžeme povídat o pocitech.');});};if(q.personal)q.entry[1].forEach((a,j)=>grid.append(button(a,()=>respond(a,j))));else if(q.mode===2){let inp=node('input');inp.placeholder='Napiš prefix';inp.autocapitalize='characters';inp.autocomplete='off';grid.append(inp,button('Potvrdit',()=>respond(inp.value)));inp.onkeydown=e=>{if(e.key==='Enter')respond(inp.value);};}else q.opts.forEach(a=>grid.append(button(a,()=>respond(a))));wrap.append(grid,button('Zopakovat otázku',()=>erzikaTalk(prompt)));let idle=0;setTimeout(function blink(){if(!img.isConnected)return;if(img.src===erzikaFrames[0]){img.src=erzikaFrames[12];setTimeout(()=>{if(img.isConnected&&img.src===erzikaFrames[12])img.src=erzikaFrames[0];},180);}setTimeout(blink,4200);},4200);}
 
+function henPrefixView(panel, quiz) {
+  const question = selectQuestion(quiz);
+  panel.append(node('p', `Pojmenované slepice: ${state.correct}`, 'tag'), node('h2', question.prompt));
+  const birds = $('hen-sprites');
+  birds.replaceChildren();
+  question.choices.forEach((code, index) => {
+    const bird = button('', () => checkAnswer(quiz, question, code));
+    bird.className = `hen-runner hen-runner-${index + 1}`;
+    bird.setAttribute('aria-label', `Slepice s prefixem ${code}`);
+    const image = node('img', '', '');
+    image.src = offlineAssets['slepice-beh.webp'];
+    image.alt = '';
+    bird.append(image, node('span', code, 'hen-label'));
+    birds.append(bird);
+  });
+  if (state.feedback) {
+    const {correct} = state.feedback;
+    const result = correct ? `Slepice ${question.code} se jmenuje po ${henPoForm(question.meaning)}.` : `Správná slepice má prefix ${question.code} — po ${henPoForm(question.meaning)}.`;
+    const status = node('p', result, correct ? 'ready' : 'wrong');
+    status.setAttribute('role', 'status');
+    panel.append(status, button('Další slepice', () => progressQuiz(quiz), true));
+  }
+}
 function quizView(panel, quiz) {
+  if (quiz.mode === 'hen-prefix') return henPrefixView(panel, quiz);
   if(quiz.mode==='erzika-bus') return erzikaBusView(panel);
   if(quiz.mode==='flight-book') return flightBookView(panel);
   if(quiz.mode==='airport') return airportView(panel);
@@ -3320,7 +3357,7 @@ function render() {
   if (artPath && art.getAttribute('src') !== artPath) art.src = artPath;
   const henSprites = $('hen-sprites');
   henSprites.hidden = !henGame;
-  if (henGame) henSprites.querySelectorAll('img').forEach(image => { if (image.getAttribute('src') !== offlineAssets['slepice-beh.webp']) image.src = offlineAssets['slepice-beh.webp']; });
+  if (!henGame) henSprites.replaceChildren();
   panel.replaceChildren();
   if (corridorEntry) {
     panel.append(button('Projdu dál', () => {
