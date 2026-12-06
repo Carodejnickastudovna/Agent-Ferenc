@@ -1845,6 +1845,7 @@ let captions = false;
 try { captions = localStorage.getItem('agent-ferenc-captions') === 'on'; } catch {}
 let speechError = '';
 let playback = 0;
+let dialogueBusy = false;
 narration?.getVoices();
 const normalize = value => value.trim().toUpperCase().replace(/[\s-]/g, '');
 function updateBack() {
@@ -1865,6 +1866,7 @@ function save(record = true) {
 }
 function goBack() {
   if (!stepHistory.length) return;
+  dialogueBusy = false;
   state = stepHistory.pop();
   speechError = '';
   render();
@@ -1891,14 +1893,17 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
   if (!overrideLine && scene.art === 'studio' && state.line === 0 && !state.studio?.found) return;
   const escape = scene.art === 'erzika-rande' && !overrideLine ? erzikaEscape[state.line] : null;
   if (escape) {
+    dialogueBusy = true;
     const playTurn = index => {
-      if (index < escape.turns.length) playLine(false,escape.turns[index],() => playTurn(index + 1));
+      if (index >= escape.turns.length) { dialogueBusy = false; render(); return; }
+      playLine(false,escape.turns[index],() => playTurn(index + 1));
     };
     return playTurn(0);
   }
   if (scene.art === 'tv-zpravy' && !overrideLine) {
+    dialogueBusy = true;
     const playChannel = index => {
-      if (index >= tvNews.length) return;
+      if (index >= tvNews.length) { dialogueBusy = false; render(); return; }
       tvChannel = index;
       speechError = '';
       render();
@@ -1908,11 +1913,14 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
   }
   if (!overrideLine && !state.playing && (autoDialogue(scene) || scene.art === 'studio')) {
     const sceneIndex = state.scene;
+    dialogueBusy = true;
     if (pubSequence(scene)) state.pubDone = false;
     const playTurn = index => {
       if (state.scene !== sceneIndex) return;
       if (index >= scene.lines.length) {
+        dialogueBusy = false;
         if (pubSequence(scene)) {state.pubDone = true; render(); save(false);}
+        else render();
         return;
       }
       state.line = index;
@@ -1929,8 +1937,9 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
   const showError = () => {
     if (attempt !== playback) return;
     speechError = 'Na tomto zařízení se hlas nepodařilo přehrát. Text je k dispozici v titulcích.';
+    dialogueBusy = false;
+    if (pubSequence(scene)) state.pubDone = true;
     render();
-    if (typeof afterSpeech === 'function') afterSpeech();
   };
   const speak = () => {
     if (attempt !== playback) return;
@@ -1947,12 +1956,28 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
     if (voices.length) utterance.voice = voices[settings.voice % voices.length];
     let watchdog;
     let completed = false;
-    const finish = () => { if (completed) return; completed = true; clearTimeout(watchdog); if (attempt === playback && typeof afterSpeech === 'function') afterSpeech(); };
-    if (typeof afterSpeech === 'function') utterance.onend = finish;
-    if (pubSequence(scene) && typeof afterSpeech === 'function') watchdog = setTimeout(finish, Math.max(4500, words.length * 95 + 2500));
+    const startedAt = Date.now();
+    const minimumDuration = Math.max(1800, Math.min(18000, words.length * 75));
+    const finish = (force = false) => {
+      if (completed) return;
+      const remaining = minimumDuration - (Date.now() - startedAt);
+      if (!force && remaining > 0) {
+        clearTimeout(watchdog);
+        watchdog = setTimeout(() => finish(true), remaining);
+        return;
+      }
+      completed = true;
+      clearTimeout(watchdog);
+      if (attempt === playback && typeof afterSpeech === 'function') afterSpeech();
+    };
+    if (typeof afterSpeech === 'function') {
+      utterance.onend = () => finish();
+      watchdog = setTimeout(() => finish(true), minimumDuration + 8000);
+    }
     utterance.onerror = event => {
       clearTimeout(watchdog); completed = true;
       if (event.error !== 'canceled' && event.error !== 'interrupted') showError();
+      else if (attempt === playback) { dialogueBusy = false; render(); }
     };
     try { narration.speak(utterance); } catch { showError(); }
   };
@@ -1986,6 +2011,7 @@ function button(label, action, primary = false) {
 }
 let henAutoTimer = null;
 function nextScene() {
+  dialogueBusy = false;
   if (henAutoTimer) { clearTimeout(henAutoTimer); henAutoTimer=null; }
   const previous = state.scene;
   const current = scenes[previous];
@@ -3482,15 +3508,22 @@ function render() {
     return;
   }
   if (television) {
-    const [channel, words, locale] = tvNews[tvChannel];
-    panel.append(node('p',channel,'tag'));
-    if (showCaption) {
-      const caption = node('p',words);
-      caption.lang = locale;
-      panel.append(caption);
+    const newsRows = speechError ? tvNews : [tvNews[tvChannel]];
+    for (const [channel, words, locale] of newsRows) {
+      panel.append(node('p',channel,'tag'));
+      if (showCaption) {
+        const caption = node('p',words);
+        caption.lang = locale;
+        panel.append(caption);
+      }
     }
   } else if ((broadcast || escape) && showCaption) {
     for (const [voice, words] of escape?.turns ?? scene.lines) panel.append(node('p', voice + ': ' + words));
+  } else if (speechError && autoDialogue(scene)) {
+    for (const entry of scene.lines) {
+      const [voice, words] = Array.isArray(entry) ? entry : ['Vypravěč',entry];
+      panel.append(node('p', (voice && voice !== 'Vypravěč' ? voice + ': ' : '') + words));
+    }
   } else if (speech) panel.append(node('p', speaker + ': ' + line, 'spoken-caption'));
   else if (!doorScene && (showCaption || state.scene === 0)) {
     if (speaker && speaker !== 'Vypravěč') panel.append(node('p', speaker, 'tag'));
@@ -3503,13 +3536,19 @@ function render() {
   }
   if (doorScene) return;
   const controls = node('div','','buttons');
-  if (state.scene > 0) controls.append(button(broadcast || autoDialogue(scene) ? 'Přehrát celý dialog' : 'Přehrát repliku', () => { if (autoDialogue(scene) || broadcast) state.line = 0; playLine(); }));
-  const last = broadcast || autoDialogue(scene) || state.line === scene.lines.length - 1;
-  controls.append(button(state.scene === 0 ? 'Spustit příběh' : last && scene.quiz ? 'Začít úkol' : 'Pokračovat', () => {
+  if (state.scene > 0) {
+    const replay = button(broadcast || autoDialogue(scene) ? 'Přehrát celý dialog' : 'Přehrát repliku', () => { if (autoDialogue(scene) || broadcast) state.line = 0; playLine(); });
+    replay.disabled = dialogueBusy;
+    controls.append(replay);
+  }
+  const last = broadcast || (autoDialogue(scene) && !speechError) || state.line === scene.lines.length - 1;
+  const continueButton = button(state.scene === 0 ? 'Spustit příběh' : last && scene.quiz ? 'Začít úkol' : 'Pokračovat', () => {
     if (!last) {state.line++; commit();}
     else if (scene.quiz) {state.playing = true; commit();}
     else nextScene();
-  },true));
+  },true);
+  continueButton.disabled = dialogueBusy;
+  controls.append(continueButton);
   if (pubSequence(scene) && !state.pubDone) {
     controls.lastElementChild.disabled = true;
     controls.lastElementChild.title = 'Počkejte na konec rozhovoru';
@@ -3526,6 +3565,7 @@ function render() {
   panel.append(controls);
 }
 function openHarec() {
+  dialogueBusy = false;
   if ($('settings').open) $('settings').close();
   player.pause();
   narration?.cancel();
@@ -3549,6 +3589,7 @@ $('menu').onclick = () => $('settings').showModal();
 $('skip').onclick = () => { if (harecOpen) { harecOpen = false; render(); } else nextScene(); };
 $('close').onclick = () => $('settings').close();
 $('restart').onclick = () => {
+  dialogueBusy = false;
   if (henAutoTimer) { clearTimeout(henAutoTimer); henAutoTimer=null; }
   if ($('settings').open) $('settings').close();
   harecOpen = false;
