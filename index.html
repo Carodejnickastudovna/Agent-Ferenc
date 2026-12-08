@@ -2019,12 +2019,13 @@ recordedVoiceClips.delete("\u0000Ferenc vyběhne hlavním vchodem. Než ochranka
 const recordedVoiceAudio = new Audio();
 recordedVoiceAudio.preload = 'auto';
 function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = null) {
+  const scene = scenes[state.scene];
+  if (state.playing && scene.quiz?.spokenIntro && includeQuizIntro !== true && !overrideLine) return;
   const attempt = ++playback;
   player.pause();
   narration?.cancel();
   recordedVoiceAudio.pause();
   recordedVoiceAudio.onloadedmetadata = recordedVoiceAudio.onended = recordedVoiceAudio.ontimeupdate = recordedVoiceAudio.onerror = null;
-  const scene = scenes[state.scene];
   if (state.playing && scene.quiz?.mode === 'interrogation' && !state.feedback && !overrideLine) {
     overrideLine = ['Eržika',selectQuestion(scene.quiz).prompt];
   }
