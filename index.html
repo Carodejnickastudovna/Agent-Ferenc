@@ -1693,7 +1693,7 @@ const storyPrefixDeck = [
 ];
 const henPrefixGroups = harecData.prefix.map(([country,spec]) => country.startsWith('Maďarsko: HA,') ? ['Maďarsko','HA, HG'] : [country,spec]);
 const henExamEntries = henPrefixGroups.flatMap(([country,spec]) => harecCodes(spec).map(code => ({code,country,key:country+'|'+code})));
-const secretaryVoiceRanges = [[0,5.683],[6.627,10.337],[11.328,14.861],[15.847,19.082],[20.045,21.734],[22.704,23.592],[24.58,26.177],[27.153,31.421],[32.488,38.584],[39.54,41.485],[42.461,48.59],[49.567,52.294],[53.291,57.202],[58.182,60.673],[61.643,63.451],[64.406,65.836],[66.792,70.512],[71.481,75.426],[76.356,82.796],[83.872,87.984],[88.959,91.963],[92.968,101.501],[102.451,104.672],[105.645,114.467],[115.45,116.967],[117.962,120.237],[121.195,123.814],[124.784,131.43],[132.408,134.181],[135.13,140.515],[141.496,142.655],[143.62,151.189],[152.183,153.164],[154.134,158.602],[159.597,164.708],[165.692,167.369],[168.343,170.976],[171.97,173.812],[174.756,177.713],[178.707,180.415],[181.384,186.659],[187.632,192.072],[193.019,195.229],[196.222,199.678],[200.671,201.848],[202.821,208.172],[209.143,212.118],[213.108,216.649],[217.658,221.682],[222.644,228.105],[229.059,232.266],[233.256,236.099],[237.063,239.873],[240.844,243.171],[244.157,246.783],[247.756,249.922],[250.905,252.396],[253.381,256.033],[257.016,259.077],[260.074,261.816],[262.771,267.427],[268.394,273.784],[274.768,278.138],[279.149,281.822],[282.807,288.025],[289.045,291.82],[292.821,294.175],[295.205,296.596],[297.569,299.741],[300.733,302.052],[303.013,304.255],[305.216,306.722],[307.707,309.189],[310.197,313.69],[314.714,318.471],[319.446,320.972],[321.976,327.268],[328.244,331.12],[332.132,333.504],[334.468,337.792],[338.775,340.989],[341.965,344.556],[345.557,347.272],[348.248,349.847],[350.833,353.46]];
+const secretaryVoiceRanges = [[57.82,60.77],[61.42,63.69],[64.22,65.83],[66.52,70.49],[71.36,72.78],[72.7,75.53],[76.24,77.59],[78.46,82.79],[83.68,88.07],[88.9,91.91],[92.9,101.29],[101.2,104.47],[105.01,108.03],[108.95,112.21],[112.88,114.53],[115.32,116.93],[117.83,120.19],[121.05,123.81],[124.67,128.21],[129.25,131.49],[132.09,134.31],[135.03,140.41],[141.33,142.65],[143.47,151.27],[152.03,153.21],[154.05,155.85],[156.91,158.61],[159.41,164.71],[165.57,167.41],[168.29,170.67],[170.62,173.79],[173.93,178.01],[178.47,180.49],[181.27,183.63],[184.63,186.65],[187.51,189.17],[189.93,192.07],[192.89,195.01],[196.11,199.55],[199.45,201.89],[201.79,208.11],[209.11,212.71],[212.81,216.49],[216.39,219.55],[219.95,221.71],[222.57,225.69],[226.05,228.09],[228.97,232.25],[233.57,236.13],[237.01,239.85],[240.95,243.21],[244.09,246.79],[248.41,249.77],[251.15,252.31],[253.67,255.97],[257.39,259.11],[259.01,261.81],[262.45,264.79],[265.63,267.43],[268.37,270.47],[271.37,273.33],[274.51,278.01],[279.15,281.67],[282.69,284.65],[285.73,287.89],[287.79,291.79],[292.37,294.23],[295.11,296.49],[297.45,299.99],[300.61,302.09],[302.87,304.31],[305.09,306.71],[307.61,309.11],[309.01,313.59],[314.01,318.41],[319.27,320.93],[320.83,327.35],[328.01,331.01],[331.79,333.33],[334.29,337.77],[337.67,340.71],[341.35,344.57],[345.53,347.35],[348.11,349.89],[350.71,353.39]];
 const secretaryVoiceAudio = new Audio();
 secretaryVoiceAudio.preload = 'auto';
 let secretaryVoiceToken = 0;
@@ -1704,32 +1704,52 @@ function stopSecretaryVoice() {
   secretaryVoiceAudio.pause();
   secretaryVoiceAudio.onloadedmetadata = secretaryVoiceAudio.ontimeupdate = secretaryVoiceAudio.onended = secretaryVoiceAudio.onerror = null;
 }
-function playSecretaryCountry(country) {
-  const normalized = country === 'Česko' ? 'Česká republika' : country;
-  const index = henPrefixGroups.findIndex(([name]) => name === normalized);
-  const range = secretaryVoiceRanges[index];
-  if (!range) return;
+function playSecretaryRange(startTime,endTime,after=null) {
   stopSecretaryVoice();
   const token = secretaryVoiceToken;
-  const [startTime,endTime] = range;
   secretaryVoiceAudio.src = 'assets/voices/sekretarka.mp3';
+  let finished = false;
   const finish = () => {
-    if (token !== secretaryVoiceToken) return;
+    if (finished || token !== secretaryVoiceToken) return;
+    finished = true;
     clearTimeout(secretaryVoiceWatchdog);
     secretaryVoiceAudio.pause();
-    secretaryVoiceAudio.ontimeupdate = null;
+    secretaryVoiceAudio.onloadedmetadata = secretaryVoiceAudio.ontimeupdate = secretaryVoiceAudio.onended = secretaryVoiceAudio.onerror = null;
+    if (typeof after === 'function') after();
   };
   const begin = () => {
     if (token !== secretaryVoiceToken) return;
-    secretaryVoiceAudio.currentTime = startTime;
+    secretaryVoiceAudio.onloadedmetadata = null;
+    try { secretaryVoiceAudio.currentTime = startTime; } catch {}
     secretaryVoiceAudio.ontimeupdate = () => {
-      if (secretaryVoiceAudio.currentTime >= endTime) finish();
+      if (secretaryVoiceAudio.currentTime >= endTime - 0.03) finish();
     };
+    secretaryVoiceAudio.onended = finish;
+    secretaryVoiceAudio.onerror = finish;
     secretaryVoiceWatchdog = setTimeout(finish, Math.max(2500,(endTime-startTime+2)*1000));
     secretaryVoiceAudio.play().catch(finish);
   };
-  if (secretaryVoiceAudio.readyState >= 1) begin();
-  else secretaryVoiceAudio.onloadedmetadata = begin;
+  if (secretaryVoiceAudio.readyState >= 1 && secretaryVoiceAudio.src.endsWith('assets/voices/sekretarka.mp3')) begin();
+  else { secretaryVoiceAudio.src = 'assets/voices/sekretarka.mp3'; secretaryVoiceAudio.onloadedmetadata = begin; secretaryVoiceAudio.load(); }
+}
+function playSecretaryCountry(country,after=null) {
+  const normalized = country === 'Česko' ? 'Česká republika' : country;
+  const index = henPrefixGroups.findIndex(([name]) => name === normalized);
+  const range = secretaryVoiceRanges[index];
+  if (range) playSecretaryRange(range[0],range[1],after);
+}
+function playSecretaryPrompt(country) {
+  playSecretaryRange(24.58,26.177,() =>
+    playSecretaryRange(27.153,31.421,() =>
+      playSecretaryCountry(country,() =>
+        playSecretaryRange(32.488,38.584))));
+}
+function playSecretaryPrefixRetry(country) {
+  playSecretaryRange(42.461,48.59,() => playSecretaryCountry(country));
+}
+function playSecretarySuccess() {
+  playSecretaryRange(49.567,52.294,() =>
+    playSecretaryRange(53.291,57.202));
 }
 const prefixGuideList = document.getElementById('prefix-guide-list');
 for (const [country,spec] of henPrefixGroups) {
@@ -1971,6 +1991,13 @@ recordedVoiceClips.set("\u0000První kroky agenta Ference vedly na Ministerstvo 
 recordedVoiceClips.set("Instruktor\u0000Vítejte na střelnici, Ferenci. Slepic si nevšímejte, ty tu lítají od devadesátek. Já řeknu zemi, vy trefíte její volací prefix.", ["assets/voices/instruktor.mp3", 0, 10.057]);
 recordedVoiceClips.set("Vědma\u0000Tak pojď blíž, Davide. Já vidím velký špatný. Počkej. To je tvoje koleno. Teď už vidím ministerstvo. Nahoře je spis. A na tom spise tvoje jméno.", ["assets/voices/vestkyne.mp3", 0, 12.287]);
 recordedVoiceClips.set("Vědma\u0000Nic, brouku. Proto tě poslali za mnou. Koule je náš nejlepší zdroj. A teď mi pomoz přečíst ty zkratky, než se to zase zamlží.", ["assets/voices/vestkyne.mp3", 13.035, 22.517]);
+recordedVoiceClips.set("Bert\u0000Kódy na dveřích jsou zašifrovaný volacíma prefixama. To zas nějakej vtipálek. Musím zjistit, který dveře jsou který.", ["assets/voices/david.mp3", 17.16, 25.69]);
+recordedVoiceClips.set("Bert\u0000Aha, takže vysílačka je ve Větrníku.", ["assets/voices/david.mp3", 34.04, 36.69]);
+recordedVoiceClips.set("Recepční\u0000Jméno, důvod návštěvy a jestli mi jdete něco vysvětlovat, tak to vezměte krátce.", ["assets/voices/sekretarka.mp3", 0, 5.95]);
+recordedVoiceClips.set("Recepční\u0000Já tě taky pěkně zkontroluju. Padej domů.", ["assets/voices/sekretarka.mp3", 6, 10.96]);
+recordedVoiceClips.set("Recepční\u0000No jasně. A já mám rande s prezidentem. S tím si běžte bodnout.", ["assets/voices/sekretarka.mp3", 11, 18.06]);
+recordedVoiceClips.set("Recepční\u0000No vidíš. A to šlo i bez formuláře. Druhý patro.", ["assets/voices/sekretarka.mp3", 18, 24.12]);
+recordedVoiceClips.set("Recepční\u0000Doma. Další.", ["assets/voices/sekretarka.mp3", 39.50, 41.53]);
 // Corrected full narrator map: all twelve narrator turns follow the uploaded track in scene order.
 recordedVoiceClips.set("\u0000Česká republika, 2028", ["assets/voices/narrator.mp3", 0, 2.608]);
 recordedVoiceClips.set("\u0000Vítejte v hrdé České republice. Je rok 2028. Zemi od Aše až po poslední funkční semafor spravuje prezident Tomio Okapura. S premiérem Pacinkou zavedl nové pořádky. Občané je přijali s nadšením.", ["assets/voices/narrator.mp3", 3.222, 15.972]);
@@ -1983,7 +2010,7 @@ recordedVoiceClips.set("\u0000Po probuzení ze stázové komory mu konečně odo
 recordedVoiceClips.set("\u0000Nakonec zase seděl na svém místě u baru. Pivo bylo dražší a fotbal běžel jako dřív.", ["assets/voices/narrator.mp3", 116.52, 121.95]);
 recordedVoiceClips.set("\u0000Po střelnici měl David dostat přehled toho, co rozvědka zatím zjistila. Posadili ho před křišťálovou kouli.", ["assets/voices/narrator.mp3", 122.48, 129.5]);
 recordedVoiceClips.set("\u0000První kroky agenta Ference vedly na Ministerstvo dostatku. Podle vědmy tam na něj mají spis.", ["assets/voices/narrator.mp3", 129.88, 136.25]);
-recordedVoiceClips.set("\u0000Ferenc vyběhne hlavním vchodem. Než ochranka doběhne ke dveřím, je venku.", ["assets/voices/narrator.mp3", 133.916, 136.385]);
+recordedVoiceClips.delete("\u0000Ferenc vyběhne hlavním vchodem. Než ochranka doběhne ke dveřím, je venku.");
 const recordedVoiceAudio = new Audio();
 recordedVoiceAudio.preload = 'auto';
 function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = null) {
@@ -2377,7 +2404,8 @@ function reception(panel, question) {
   ];
   const say = words => {
     $('bubble').textContent = words;
-    playLine(false, ['Recepční', words]);
+    if (words.startsWith('To se mi nezdá')) playSecretaryPrefixRetry(country);
+    else playLine(false, ['Recepční', words]);
   };
   const answers = (labels, select) => {
     const list = node('div', '', 'reception-options');
@@ -2392,6 +2420,7 @@ function reception(panel, question) {
   if (feedback?.index === 2) {
     if (feedback.prefix === correctCode) {
       $('bubble').textContent = correctCode + ', jasně. Díky, brouku. Tak běž, druhý patro.';
+      playSecretarySuccess();
       panel.append(button('Po schodech do druhého patra', nextScene, true));
       return;
     }
@@ -2429,7 +2458,10 @@ function reception(panel, question) {
     render();
     save();
     const words = $('bubble').textContent;
-    playLine(false, ['Recepční', index === 2 ? choices[index][1] + ' ' + words : words]);
+    if (index === 2) {
+      const spokenCountry = storyPrefixDeck.find(([code]) => code === state.feedback?.countryCode)?.[1] ?? country;
+      playSecretaryPrompt(spokenCountry);
+    } else playLine(false, ['Recepční', words]);
   });
 }
 let rangeNextTimer;
