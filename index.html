@@ -2091,15 +2091,6 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
   const speak = () => {
     if (attempt !== playback) return;
     let voiceClip = recordedVoiceClips.get(speaker + '\u0000' + words);
-    let voiceRemainder = '';
-    if (!voiceClip && speaker === 'Eržika') {
-      const prefix = 'Eržika' + '\u0000';
-      const match = [...recordedVoiceClips.entries()].find(([key]) => key.startsWith(prefix) && words.startsWith(key.slice(prefix.length) + ' '));
-      if (match) {
-        voiceClip = match[1];
-        voiceRemainder = words.slice(match[0].length - prefix.length).trim();
-      }
-    }
     if (voiceClip) {
       const [src, start, end] = voiceClip;
       const voice = recordedVoiceAudio;
@@ -2113,15 +2104,6 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
         clearTimeout(voiceWatchdog);
         voice.pause();
         voice.onloadedmetadata = voice.onended = voice.ontimeupdate = voice.onerror = null;
-        if (voiceRemainder) {
-          if (!narration || typeof SpeechSynthesisUtterance === 'undefined') return showError();
-          const remainder = new SpeechSynthesisUtterance(voiceRemainder);
-          remainder.lang = locale;
-          remainder.onend = () => { if (attempt === playback && typeof afterSpeech === 'function') afterSpeech(); };
-          remainder.onerror = event => { if (event.error !== 'canceled' && event.error !== 'interrupted') showError(); };
-          narration.speak(remainder);
-          return;
-        }
         if (attempt === playback && typeof afterSpeech === 'function') afterSpeech();
       };
       const failVoice = () => {
@@ -2156,43 +2138,12 @@ function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = n
       }
       return;
     }
-    if (!narration || typeof SpeechSynthesisUtterance === 'undefined') return showError();
-    const settings = voiceSettings[speaker] ?? {pitch:1, rate:1.12, voice:0};
-    const language = locale.split('-')[0];
-    const availableVoices = narration.getVoices();
-    const voices = availableVoices.filter(voice => voice.lang.toLowerCase().split(/[-_]/)[0] === language);
-    if (scene.art === 'tv-zpravy' && availableVoices.length && !voices.length) return showError();
-    const utterance = new SpeechSynthesisUtterance(words);
-    utterance.lang = locale;
-    utterance.pitch = settings.pitch;
-    utterance.rate = Math.min(1.85,settings.rate * (speaker === 'Eržika' ? 1.32 : 1.28));
-    if (voices.length) utterance.voice = voices[settings.voice % voices.length];
-    let watchdog;
-    let completed = false;
-    const startedAt = Date.now();
-    const minimumDuration = Math.max(1800, Math.min(18000, words.length * 75));
-    const finish = (force = false) => {
-      if (completed) return;
-      const remaining = minimumDuration - (Date.now() - startedAt);
-      if (!force && remaining > 0) {
-        clearTimeout(watchdog);
-        watchdog = setTimeout(() => finish(true), remaining);
-        return;
-      }
-      completed = true;
-      clearTimeout(watchdog);
-      if (attempt === playback && typeof afterSpeech === 'function') afterSpeech();
-    };
+    // Never substitute a system computer voice for a missing recording.
+    // Keep the written line visible long enough to read, then continue.
     if (typeof afterSpeech === 'function') {
-      utterance.onend = () => finish();
-      watchdog = setTimeout(() => finish(true), minimumDuration + 8000);
+      const readTime = Math.max(1800, Math.min(12000, words.length * 45));
+      setTimeout(() => { if (attempt === playback) afterSpeech(); }, readTime);
     }
-    utterance.onerror = event => {
-      clearTimeout(watchdog); completed = true;
-      if (event.error !== 'canceled' && event.error !== 'interrupted') showError();
-      else if (attempt === playback) { dialogueBusy = false; render(); }
-    };
-    try { narration.speak(utterance); } catch { showError(); }
   };
   const file = overrideLine || broadcast ? null : audioFiles[`${state.scene}:${state.line}`];
   if (file) {
@@ -2300,7 +2251,6 @@ function rangeQuestion() {
   const accepted = storyHarecById.get(storyHarecId(code,'prefix'))?.answers ?? [code];
   const choices = shuffle([code, ...shuffle(storyPrefixDeck.filter(([other]) => !accepted.includes(other))).slice(0,3).map(entry => entry[0])]);
   state.question = {code, meaning, mode:'range', answer:code, choices, prompt:'Najdi prefix pro ' + meaning + '!'};
-  playSecretaryCountry(meaning);
   return state.question;
 }
 
@@ -3642,7 +3592,8 @@ function render() {
   const henGame = scene.quiz?.mode === 'hen-prefix';
   const propEntry = ['newspaper','airport','flight-book'].includes(scene.quiz?.mode) && !state.playing && !state.finished;
   const audioOnly = scene.title !== 'O dva roky později' && !corridorEntry && !corridorDoor && scene.art !== 'tv-zpravy' && !studioPuzzle && !trainEntry && !propEntry && !dossier && !archiveEntry && !receptionScene && !showCaption && !state.playing && !state.finished && state.scene > 0;
-  const speech = pubDialogue && (speaker === 'Horacio' || speaker === 'Bert');
+  const nonBubbleSpeakers = new Set(['Vypravěč','Z nahrávky','Režie','Státní vysílání','Místní moderátorka']);
+  const speech = !state.playing && !scene.quiz && Boolean(speaker) && !nonBubbleSpeakers.has(speaker) && scene.art !== 'tv-zpravy';
   const custodyShot = scene.art === 'zasah-studio' && state.line === 1;
   const escape = scene.art === 'erzika-rande' ? erzikaEscape[state.line] : null;
   const television = scene.art === 'tv-zpravy';
