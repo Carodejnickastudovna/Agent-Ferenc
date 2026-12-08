@@ -1547,9 +1547,7 @@ add('Horacio přisedá','horatio',[
 
 add('Sklad utopenců','pivo',[['',''],['Horacio','Výcvik jsem vám zkrátil na deset otázek. Delší verzi rozkousal pes.']],{pool:'q', mode:'choice', goal:10, streak:true, guide:true, spokenIntro:true});
 add('Výcvik splněn','horatioClean',[
-  ['Bert','Takže tady jsem si procvičil hlavu a tam mi dají zabrat zbytku?'],
-  ['Horacio','Výcvik ve skladu utopenců máte za sebou. Teď jedete do špionského tábora. Musíte se zase dostat do formy, ať je z vás ten štramák, co býval dřív.'],
-  ['Horacio','Přesně. Čipsy dostanete až po rozcvičce.']
+  ['Horacio','Výcvik ve skladu utopenců máte za sebou. Teď jedete do špionského tábora.']
 ]);
 add('Střelnice v špionském táboře','instruktor',[
   ['Instruktor','Vítejte na střelnici, Ferenci. Slepic si nevšímejte, ty tu lítají od devadesátek. Já řeknu zemi, vy trefíte její volací prefix.']
@@ -1682,6 +1680,11 @@ add('Balkánská farma','balkan-farma',[
 ]);
 add('Mise splněna',null,['']);
 add('Pojmenuj slepice','balkan-yard',[''],{mode:'hen-prefix'});
+add('Davidova reakce','david-portret',[['Bert','Takže tady jsem si procvičil hlavu a tam mi dají zabrat zbytku?']]);
+add('Do špionského tábora','horatioClean',[
+  ['Horacio','Musíte se zase dostat do formy, ať je z vás ten štramák, co býval dřív.'],
+  ['Horacio','Přesně. Čipsy dostanete až po rozcvičce.']
+]);
 const prefixes = [
  ['I','Itálie'],['HA','Maďarsko'],['OK','Česko'],['DL','Německo'],['SP','Polsko'],
  ['OM','Slovensko'],['OE','Rakousko'],['PA','Nizozemsko'],['EA','Španělsko'],['LZ','Bulharsko'],
@@ -1981,6 +1984,8 @@ recordedVoiceClips.set('Horacio\u0000Zítra ráno vám váš oblíbený moderát
 recordedVoiceClips.set("Horacio\u0000Výcvik jsem vám zkrátil na deset otázek. Delší verzi rozkousal pes.", ["assets/voices/horacio.mp3", 15.26, 21.36]);
 recordedVoiceClips.set("Horacio\u0000Výcvik ve skladu utopenců máte za sebou. Teď jedete do špionského tábora. Musíte se zase dostat do formy, ať je z vás ten štramák, co býval dřív.", ["assets/voices/horacio.mp3", 22.10, 32.68]);
 recordedVoiceClips.set("Horacio\u0000Přesně. Čipsy dostanete až po rozcvičce.", ["assets/voices/horacio.mp3", 33.04, 36.49]);
+recordedVoiceClips.set("Horacio\u0000Výcvik ve skladu utopenců máte za sebou. Teď jedete do špionského tábora.", ["assets/voices/horacio.mp3", 22.10, 27.70]);
+recordedVoiceClips.set("Horacio\u0000Musíte se zase dostat do formy, ať je z vás ten štramák, co býval dřív.", ["assets/voices/horacio.mp3", 27.66, 32.68]);
 // Newly supplied narrator, instructor and fortune-teller recordings, cut at the pauses.
 recordedVoiceClips.set("\u0000Česká republika, 2028", ["assets/voices/narrator.mp3", 0, 2.608]);
 recordedVoiceClips.set("\u0000Vítejte v hrdé České republice. Je rok 2028. Zemi od Aše až po poslední funkční semafor spravuje prezident Tomio Okapura. S premiérem Pacinkou zavedl nové pořádky. Občané je přijali s nadšením.", ["assets/voices/narrator.mp3", 3.22, 18.20]);
@@ -2247,7 +2252,7 @@ function nextScene() {
     'okapura-erzika':'Naskoč',
     'escape-action':'U Davida doma'
   };
-  const special = {'Pojmenuj slepice':'Mise splněna','Autobusem z letiště':'Zpátky v autobuse','Horacio přisedá':'Chvilka v hospodě','Chvilka v hospodě':'Nedělní luštění','Nedělní luštění':'Za dveřmi','Za dveřmi':'Zpátky z toalety','Zpátky z toalety':'Dveře skladu','Ulička ke skladu':'Dveře skladu','Dveře skladu':'Sklad utopenců','Na letišti':'Odlet','Odlet':'V letadle','V letadle':'Autobusem z letiště','Autobusem z letiště':'O dva roky později'};
+  const special = {'Pojmenuj slepice':'Mise splněna','Autobusem z letiště':'Zpátky v autobuse','Horacio přisedá':'Chvilka v hospodě','Chvilka v hospodě':'Nedělní luštění','Nedělní luštění':'Za dveřmi','Za dveřmi':'Zpátky z toalety','Zpátky z toalety':'Dveře skladu','Ulička ke skladu':'Dveře skladu','Dveře skladu':'Sklad utopenců','Na letišti':'Odlet','Odlet':'V letadle','V letadle':'Autobusem z letiště','Autobusem z letiště':'O dva roky později','Výcvik splněn':'Davidova reakce','Davidova reakce':'Do špionského tábora','Do špionského tábora':'Střelnice v špionském táboře'};
   const title = special[current.title] ?? (current.quiz?.mode === 'postal-road' ? 'U přepážky' : destinations[current.art]);
   const next = title ? scenes.findIndex(scene => scene.title === title) : previous + 1;
   const finished = current.title === 'Zpátky u piva';
