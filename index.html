@@ -305,7 +305,7 @@ main.harec-practice{max-width:640px}
 .prefix-guide summary{position:sticky;top:0;padding:10px 12px;background:#202820;color:#f0c992;font-weight:700;cursor:pointer}
 #prefix-search{display:block;width:calc(100% - 16px);margin:8px;padding:8px 10px;background:#111713;color:#fff4e2;border:1px solid #536259;border-radius:5px}
 #prefix-guide-list{max-height:38vh;overflow-y:auto;overscroll-behavior:contain;padding:2px 10px 10px}
-.prefix-guide-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 2px;border-bottom:1px solid #ffffff15;font-size:.86rem}
+.prefix-guide-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 2px;border-bottom:1px solid #ffffff15;font-size:.86rem}.prefix-guide-play{min-width:36px;min-height:34px;padding:2px 6px;color:#f0c992;background:#202820;border-color:#48524c}
 .prefix-guide-row span{color:#e6ddcc}
 .prefix-guide-row code{color:#f4c888;white-space:nowrap;font-size:.82rem}
 .quiz.hen-quiz .art{display:block!important;position:fixed;inset:0;width:100vw;height:100dvh;margin:0;z-index:0;overflow:hidden}
@@ -1693,12 +1693,39 @@ const storyPrefixDeck = [
 ];
 const henPrefixGroups = harecData.prefix.map(([country,spec]) => country.startsWith('Maďarsko: HA,') ? ['Maďarsko','HA, HG'] : [country,spec]);
 const henExamEntries = henPrefixGroups.flatMap(([country,spec]) => harecCodes(spec).map(code => ({code,country,key:country+'|'+code})));
+const secretaryVoiceRanges = [[0,5.683],[6.627,10.337],[11.328,14.861],[15.847,19.082],[20.045,21.734],[22.704,23.592],[24.58,26.177],[27.153,31.421],[32.488,38.584],[39.54,41.485],[42.461,48.59],[49.567,52.294],[53.291,57.202],[58.182,60.673],[61.643,63.451],[64.406,65.836],[66.792,70.512],[71.481,75.426],[76.356,82.796],[83.872,87.984],[88.959,91.963],[92.968,101.501],[102.451,104.672],[105.645,114.467],[115.45,116.967],[117.962,120.237],[121.195,123.814],[124.784,131.43],[132.408,134.181],[135.13,140.515],[141.496,142.655],[143.62,151.189],[152.183,153.164],[154.134,158.602],[159.597,164.708],[165.692,167.369],[168.343,170.976],[171.97,173.812],[174.756,177.713],[178.707,180.415],[181.384,186.659],[187.632,192.072],[193.019,195.229],[196.222,199.678],[200.671,201.848],[202.821,208.172],[209.143,212.118],[213.108,216.649],[217.658,221.682],[222.644,228.105],[229.059,232.266],[233.256,236.099],[237.063,239.873],[240.844,243.171],[244.157,246.783],[247.756,249.922],[250.905,252.396],[253.381,256.033],[257.016,259.077],[260.074,261.816],[262.771,267.427],[268.394,273.784],[274.768,278.138],[279.149,281.822],[282.807,288.025],[289.045,291.82],[292.821,294.175],[295.205,296.596],[297.569,299.741],[300.733,302.052],[303.013,304.255],[305.216,306.722],[307.707,309.189],[310.197,313.69],[314.714,318.471],[319.446,320.972],[321.976,327.268],[328.244,331.12],[332.132,333.504],[334.468,337.792],[338.775,340.989],[341.965,344.556],[345.557,347.272],[348.248,349.847],[350.833,353.46]];
+const secretaryVoiceAudio = new Audio();
+secretaryVoiceAudio.preload = 'none';
+function playSecretaryCountry(country) {
+  const range = secretaryVoiceRanges[henPrefixGroups.findIndex(([name]) => name === country)];
+  if (!range) return;
+  const [startTime,endTime] = range;
+  secretaryVoiceAudio.pause();
+  secretaryVoiceAudio.onloadedmetadata = secretaryVoiceAudio.ontimeupdate = secretaryVoiceAudio.onended = secretaryVoiceAudio.onerror = null;
+  secretaryVoiceAudio.src = 'assets/voices/sekretarka.mp3';
+  const begin = () => {
+    secretaryVoiceAudio.currentTime = startTime;
+    secretaryVoiceAudio.ontimeupdate = () => {
+      if (secretaryVoiceAudio.currentTime >= endTime) {
+        secretaryVoiceAudio.pause();
+        secretaryVoiceAudio.ontimeupdate = null;
+      }
+    };
+    secretaryVoiceAudio.play().catch(() => {});
+  };
+  if (secretaryVoiceAudio.readyState >= 1) begin();
+  else secretaryVoiceAudio.onloadedmetadata = begin;
+}
 const prefixGuideList = document.getElementById('prefix-guide-list');
 for (const [country,spec] of henPrefixGroups) {
   const row = document.createElement('div'); row.className='prefix-guide-row';
   const place=document.createElement('span'); place.textContent=country;
   const codes=document.createElement('code'); codes.textContent=spec;
-  row.append(place,codes); prefixGuideList.append(row);
+  const listen=button('▶',()=>playSecretaryCountry(country));
+  listen.className='prefix-guide-play';
+  listen.setAttribute('aria-label','Přehrát čtenou podobu: '+country+' · '+spec);
+  listen.title='Přehrát '+country+' a jeho prefixy';
+  row.append(place,codes,listen); prefixGuideList.append(row);
 }
 document.getElementById('prefix-search').addEventListener('input',event => {
   const query=event.target.value.trim().toLocaleLowerCase('cs-CZ');
