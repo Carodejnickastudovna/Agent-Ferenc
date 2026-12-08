@@ -1904,6 +1904,9 @@ function save(record = true) {
 }
 function goBack() {
   if (!stepHistory.length) return;
+  stopSecretaryVoice();
+  recordedVoiceAudio.pause();
+  recordedVoiceAudio.onloadedmetadata = recordedVoiceAudio.onended = recordedVoiceAudio.ontimeupdate = recordedVoiceAudio.onerror = null;
   dialogueBusy = false;
   state = stepHistory.pop();
   speechError = '';
@@ -2237,6 +2240,9 @@ function button(label, action, primary = false) {
 }
 let henAutoTimer = null;
 function nextScene() {
+  stopSecretaryVoice();
+  recordedVoiceAudio.pause();
+  recordedVoiceAudio.onloadedmetadata = recordedVoiceAudio.onended = recordedVoiceAudio.ontimeupdate = recordedVoiceAudio.onerror = null;
   dialogueBusy = false;
   if (henAutoTimer) { clearTimeout(henAutoTimer); henAutoTimer=null; }
   const previous = state.scene;
