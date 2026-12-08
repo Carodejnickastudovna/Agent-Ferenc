@@ -1561,7 +1561,10 @@ add('Věštírna','vestirna',[
 add('První kroky do akce','ministerstvo',['První kroky agenta Ference vedly na Ministerstvo dostatku. Podle vědmy tam na něj mají spis.']);
 add('Recepce','recepce',[['Recepční','Jméno, důvod návštěvy a jestli mi jdete něco vysvětlovat, tak to vezměte krátce.']],{mode:'reception'});
 add('Druhé patro','schody',[[ 'Bert','Kódy na dveřích jsou zašifrovaný volacíma prefixama. To zas nějakej vtipálek. Musím zjistit, který dveře jsou který.' ]],{mode:'archive-map'});
-add('Spis Davida Ference','', [['Bert','Foťák jsem nechal doma. Takže plán bé: odnést to v hlavě. Snad má větší paměť než můj foťák.']]);
+add('Spis Davida Ference','', [
+  ['Bert','Foťák jsem nechal doma. Takže plán bé: odnést to v hlavě. Snad má větší paměť než můj foťák.'],
+  ['Bert','Aha, takže vysílačka je ve Větrníku.']
+]);
 add('Ochranka u dveří','ochranka',[['Ochranka','Hej, vy! Co tady děláte?'],['Bert','Právě odcházím.'],['','Ferenc vyběhne hlavním vchodem. Než ochranka doběhne ke dveřím, je venku.']]);
 add('Vlakem k Větrníku','vlak',[['Bert','Agenti asi jezdí drahejma autama. Superagenti jezdí vlakem. Aby cesta rychlejc utekla, zopakujem si vysílací zkratky. Mám je tady na papírku.']],{pool:'radio',mode:'train-quiz',goal:6});
 add('Větrník podruhé','vetrnik',[['Bert','Tamhle je ten větrník. Musím se tam nějak dostat.']]);
@@ -2765,7 +2768,7 @@ function nightFenceView(panel) {
     }
     drawLights();
   },650);
-  if (position === 5) {clearInterval(timer);step.textContent = 'Ke studiu';step.onclick = nextScene;status.textContent = 'Jsi za plotem.';}
+  if (position === 5) {clearInterval(timer);step.textContent = 'K vysílačce';step.onclick = nextScene;status.textContent = 'Jsi za plotem.';}
   panel.append(grid,status,step);
 }
 
