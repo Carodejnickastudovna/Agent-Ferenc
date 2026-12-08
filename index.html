@@ -1543,10 +1543,11 @@ add('Horacio přisedá','horatio',[
 ['Horacio','Dnes o půlnoci vláda převezme místní rádia.'],
 ['Horacio','Zítra ráno vám váš oblíbený moderátor oznámí, že za východ slunce vděčíte prezidentovi.'],
 ['Bert','Leoš Mareš by mi nikdy nelhal. Proč mi to vlastně říkáte?'],
-['Bert','Takže tady jsem si procvičil hlavu a tam mi dají zabrat zbytku?']
 ]);
+
 add('Sklad utopenců','pivo',[['',''],['Horacio','Výcvik jsem vám zkrátil na deset otázek. Delší verzi rozkousal pes.']],{pool:'q', mode:'choice', goal:10, streak:true, guide:true, spokenIntro:true});
 add('Výcvik splněn','horatioClean',[
+  ['Bert','Takže tady jsem si procvičil hlavu a tam mi dají zabrat zbytku?'],
   ['Horacio','Výcvik ve skladu utopenců máte za sebou. Teď jedete do špionského tábora. Musíte se zase dostat do formy, ať je z vás ten štramák, co býval dřív.'],
   ['Horacio','Přesně. Čipsy dostanete až po rozcvičce.']
 ]);
@@ -1850,6 +1851,7 @@ try {
   }
   if (currentSave === null && Number.isInteger(saved?.scene) && saved.scene >= trainSceneIndex) saved.scene++;
   if (saved && Number.isInteger(saved.scene) && scenes[saved.scene]) state = {...fresh(), ...saved};
+  if (scenes[state.scene]?.title === 'Ulička ke skladu') state.scene = scenes.findIndex(scene => scene.title === 'Dveře skladu');
   const endingFlowKey = key + '-ending-flow-v2';
   if (localStorage.getItem(endingFlowKey) !== '1') {
     const oldBusEnd = scenes.findIndex(scene => scene.title === 'Zpátky v autobuse');
@@ -1973,12 +1975,15 @@ recordedVoiceClips.set("Bert\u0000Ta zůstala v lese.", ["assets/voices/david.mp
 recordedVoiceClips.set("Bert\u0000Tak počkejte do konce poločasu.", ["assets/voices/david.mp3", 186.88, 188.7]);
 recordedVoiceClips.set("Bert\u0000Tak jo. Ale to pivo dopiju.", ["assets/voices/david.mp3", 189.2, 191.75]);
 recordedVoiceClips.set("Bert\u0000Hele, nevyzkoušela bys mě z prefixů?", ["assets/voices/david.mp3", 192.43, 194.85]);
-recordedVoiceClips.set('Horacio\u0000Davide Ferenci. Dva roky jste byl ve stázi.', ["assets/voices/horacio.mp3", 0, 3.69]);
-recordedVoiceClips.set('Horacio\u0000Dnes o půlnoci vláda převezme místní rádia.', ["assets/voices/horacio.mp3", 4.05, 7.35]);
-recordedVoiceClips.set('Horacio\u0000Zítra ráno vám váš oblíbený moderátor oznámí, že za východ slunce vděčíte prezidentovi.', ["assets/voices/horacio.mp3", 7.94, 14.79]);
+recordedVoiceClips.set('Horacio\u0000Davide Ferenci. Dva roky jste byl ve stázi.', ["assets/voices/horacio.mp3", 0, 3.46]);
+recordedVoiceClips.set('Horacio\u0000Dnes o půlnoci vláda převezme místní rádia.', ["assets/voices/horacio.mp3", 4.04, 7.02]);
+recordedVoiceClips.set('Horacio\u0000Zítra ráno vám váš oblíbený moderátor oznámí, že za východ slunce vděčíte prezidentovi.', ["assets/voices/horacio.mp3", 7.22, 14.68]);
+recordedVoiceClips.set("Horacio\u0000Výcvik jsem vám zkrátil na deset otázek. Delší verzi rozkousal pes.", ["assets/voices/horacio.mp3", 15.26, 21.36]);
+recordedVoiceClips.set("Horacio\u0000Výcvik ve skladu utopenců máte za sebou. Teď jedete do špionského tábora. Musíte se zase dostat do formy, ať je z vás ten štramák, co býval dřív.", ["assets/voices/horacio.mp3", 22.10, 32.68]);
+recordedVoiceClips.set("Horacio\u0000Přesně. Čipsy dostanete až po rozcvičce.", ["assets/voices/horacio.mp3", 33.04, 36.49]);
 // Newly supplied narrator, instructor and fortune-teller recordings, cut at the pauses.
 recordedVoiceClips.set("\u0000Česká republika, 2028", ["assets/voices/narrator.mp3", 0, 2.608]);
-recordedVoiceClips.set("\u0000Vítejte v hrdé České republice. Je rok 2028. Zemi od Aše až po poslední funkční semafor spravuje prezident Tomio Okapura. S premiérem Pacinkou zavedl nové pořádky. Občané je přijali s nadšením.", ["assets/voices/narrator.mp3", 3.222, 15.972]);
+recordedVoiceClips.set("\u0000Vítejte v hrdé České republice. Je rok 2028. Zemi od Aše až po poslední funkční semafor spravuje prezident Tomio Okapura. S premiérem Pacinkou zavedl nové pořádky. Občané je přijali s nadšením.", ["assets/voices/narrator.mp3", 3.22, 18.20]);
 recordedVoiceClips.set("\u0000Lidé si zase říkají soudruhu. Na jídlo se stojí fronty a toaletní papír se dědí po prarodičích. Dětská hřiště jsme přeměnili na parkoviště pro služební vozy. Školky mají nově tělocvik na váze u sběru železa. A teď dobrá zpráva z vodáren! Našli geniální způsob, jak šetřit vodou. Odpadní trubky nově napojí přímo na vodovod. Každou kapku tak využijeme nejmíň dvakrát! A ještě zpráva ze zásobování. Červivá jablka se nově prodávají v oddělení masa.", ["assets/voices/narrator.mp3", 16.445, 47.459]);
 recordedVoiceClips.set("\u0000Někteří lidé přešli na stranu mocných. V novém režimu se dalo vystoupat vysoko. Stačilo začít u bot.", ["assets/voices/narrator.mp3", 47.836, 53.583]);
 recordedVoiceClips.set("\u0000David Ferenc sloužil ve Sdružení těch nejtajnějších tajných agentů a nejtajnějších špionů. Na schůzích zhasínali, aby se navzájem neviděli. Sdružení nemělo ani zkratku, aby se ji náhodou někdo nenaučil.", ["assets/voices/narrator.mp3", 54.381, 68.736]);
@@ -2000,8 +2005,8 @@ recordedVoiceClips.set("Recepční\u0000No vidíš. A to šlo i bez formuláře.
 recordedVoiceClips.set("Recepční\u0000Doma. Další.", ["assets/voices/sekretarka.mp3", 39.50, 41.53]);
 // Corrected full narrator map: all twelve narrator turns follow the uploaded track in scene order.
 recordedVoiceClips.set("\u0000Česká republika, 2028", ["assets/voices/narrator.mp3", 0, 2.608]);
-recordedVoiceClips.set("\u0000Vítejte v hrdé České republice. Je rok 2028. Zemi od Aše až po poslední funkční semafor spravuje prezident Tomio Okapura. S premiérem Pacinkou zavedl nové pořádky. Občané je přijali s nadšením.", ["assets/voices/narrator.mp3", 3.222, 15.972]);
-recordedVoiceClips.set("\u0000Lidé si zase říkají soudruhu. Na jídlo se stojí fronty a toaletní papír se dědí po prarodičích. Dětská hřiště jsme přeměnili na parkoviště pro služební vozy. Školky mají nově tělocvik na váze u sběru železa. A teď dobrá zpráva z vodáren! Našli geniální způsob, jak šetřit vodou. Odpadní trubky nově napojí přímo na vodovod. Každou kapku tak využijeme nejmíň dvakrát! A ještě zpráva ze zásobování. Červivá jablka se nově prodávají v oddělení masa.", ["assets/voices/narrator.mp3", 16.445, 51.05, [[44.118,45.22]]]);
+recordedVoiceClips.set("\u0000Vítejte v hrdé České republice. Je rok 2028. Zemi od Aše až po poslední funkční semafor spravuje prezident Tomio Okapura. S premiérem Pacinkou zavedl nové pořádky. Občané je přijali s nadšením.", ["assets/voices/narrator.mp3", 3.22, 18.20]);
+recordedVoiceClips.set("\u0000Lidé si zase říkají soudruhu. Na jídlo se stojí fronty a toaletní papír se dědí po prarodičích. Dětská hřiště jsme přeměnili na parkoviště pro služební vozy. Školky mají nově tělocvik na váze u sběru železa. A teď dobrá zpráva z vodáren! Našli geniální způsob, jak šetřit vodou. Odpadní trubky nově napojí přímo na vodovod. Každou kapku tak využijeme nejmíň dvakrát! A ještě zpráva ze zásobování. Červivá jablka se nově prodávají v oddělení masa.", ["assets/voices/narrator.mp3", 18.62, 51.05, [[44.118,45.22]]]);
 recordedVoiceClips.set("\u0000Někteří lidé přešli na stranu mocných. V novém režimu se dalo vystoupat vysoko. Stačilo začít u bot.", ["assets/voices/narrator.mp3", 51.44, 58.45]);
 recordedVoiceClips.set("\u0000David Ferenc sloužil ve Sdružení těch nejtajnějších tajných agentů a nejtajnějších špionů. Na schůzích zhasínali, aby se navzájem neviděli. Sdružení nemělo ani zkratku, aby se ji náhodou někdo nenaučil.", ["assets/voices/narrator.mp3", 59.00, 73.75]);
 recordedVoiceClips.set("\u0000Při poslední tajné misi měl David vážnou nehodu. Na běžkách se vydal k větrníku zachytit zkušební vysílání. Vysílání zachytil. Pak zachytil běžkou o kořen. Vysílačka vyletěla z batohu a David dopadl celou vahou na koleno.", ["assets/voices/narrator.mp3", 74.16, 90.50]);
@@ -2241,7 +2246,7 @@ function nextScene() {
     'okapura-erzika':'Naskoč',
     'escape-action':'U Davida doma'
   };
-  const special = {'Pojmenuj slepice':'Mise splněna','Autobusem z letiště':'Zpátky v autobuse','Horacio přisedá':'Chvilka v hospodě','Chvilka v hospodě':'Nedělní luštění','Nedělní luštění':'Za dveřmi','Za dveřmi':'Zpátky z toalety','Zpátky z toalety':'Ulička ke skladu','Ulička ke skladu':'Dveře skladu','Dveře skladu':'Sklad utopenců','Na letišti':'Odlet','Odlet':'V letadle','V letadle':'Autobusem z letiště','Autobusem z letiště':'O dva roky později'};
+  const special = {'Pojmenuj slepice':'Mise splněna','Autobusem z letiště':'Zpátky v autobuse','Horacio přisedá':'Chvilka v hospodě','Chvilka v hospodě':'Nedělní luštění','Nedělní luštění':'Za dveřmi','Za dveřmi':'Zpátky z toalety','Zpátky z toalety':'Dveře skladu','Ulička ke skladu':'Dveře skladu','Dveře skladu':'Sklad utopenců','Na letišti':'Odlet','Odlet':'V letadle','V letadle':'Autobusem z letiště','Autobusem z letiště':'O dva roky později'};
   const title = special[current.title] ?? (current.quiz?.mode === 'postal-road' ? 'U přepážky' : destinations[current.art]);
   const next = title ? scenes.findIndex(scene => scene.title === title) : previous + 1;
   const finished = current.title === 'Zpátky u piva';
