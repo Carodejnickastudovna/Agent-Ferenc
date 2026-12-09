@@ -1745,10 +1745,10 @@ function playSecretaryCountry(country,after=null) {
   if (range) playSecretaryRange(range[0],range[1],after);
 }
 function playSecretaryPrompt(country) {
+  // Stop after the country name; the following section contains the spoken prefix/code.
   playSecretaryRange(24.58,26.177,() =>
     playSecretaryRange(27.153,31.421,() =>
-      playSecretaryCountry(country,() =>
-        playSecretaryRange(32.488,38.584))));
+      playSecretaryCountry(country)));
 }
 function playSecretaryPrefixRetry(country) {
   playSecretaryRange(42.461,48.59,() => playSecretaryCountry(country));
@@ -2023,6 +2023,15 @@ recordedVoiceClips.set("\u0000Nakonec zase seděl na svém místě u baru. Pivo 
 recordedVoiceClips.set("\u0000Po střelnici měl David dostat přehled toho, co rozvědka zatím zjistila. Posadili ho před křišťálovou kouli.", ["assets/voices/narrator.mp3", 122.48, 129.5]);
 recordedVoiceClips.set("\u0000První kroky agenta Ference vedly na Ministerstvo dostatku. Podle vědmy tam na něj mají spis.", ["assets/voices/narrator.mp3", 129.88, 136.25]);
 recordedVoiceClips.delete("\u0000Ferenc vyběhne hlavním vchodem. Než ochranka doběhne ke dveřím, je venku.");
+// Newly attached role recordings; ranges follow the pauses in each supplied track.
+recordedVoiceClips.set("Ochranka\u0000Hej, vy! Co tady děláte?", ["assets/voices/ochranka.mp3", 0, 5.732]);
+recordedVoiceClips.set("Ochranka\u0000Davide Ferenci! Věděli jsme, že si pro tu vysílačku jednou přijdeš. Roky tu na tebe čekáme. Nachystali jsme ti past. Prohráls!", ["assets/voices/ochranka.mp3", 5.732, 14.736]);
+recordedVoiceClips.set("Ochranka\u0000Vyslýchat tě bude naše nejbrutálnější agentka, Eržika Sčuková. Ta z tebe dostane i to, co sám nevíš.", ["assets/voices/ochranka.mp3", 14.736, 23.448]);
+recordedVoiceClips.set("Režie\u0000Stop. Míň jako zprávy, víc jako modlitbu. A pak tam dejte ten potlesk z jižních Čech.", ["assets/voices/rezie.mp3", 0, 6.347]);
+recordedVoiceClips.set("Režie\u0000Tak tam dejte Moravu. Stejně je to ten samej potlesk.", ["assets/voices/rezie.mp3", 6.811, 9.582]);
+recordedVoiceClips.set("Z nahrávky\u0000Dobré ráno, občané. Nad republikou vyšlo slunce. Děkujeme, soudruhu prezidente.", ["assets/voices/hlas-z-nahravky.mp3", 0, 6.635]);
+recordedVoiceClips.set("Z nahrávky\u0000Ten máme až na povodně.", ["assets/voices/hlas-z-nahravky.mp3", 7.089, 11.889]);
+recordedVoiceClips.set("Novinářka\u0000Los nechcete, zlatej? Počkejte. Já vám vytáhnu kartu. Kolo štěstí, vidíte? Dneska máte kliku. Jen nevím, jestli je klika vaše, nebo od dveří. A tady Věž. Tu otočím vzhůru nohama, ať nám nespadne na kasu. No. Článek vydám hned, ale tu nahrávku musíme dostat ven. Stanice v cizině mám domluvený. Jejich volací prefixy jsem si napsala na krabičku od cigaret. Pak jsem přestala kouřit. Vidíte? Zdraví škodí spojení.", ["assets/voices/trafikantka.mp3", 0, 34.952]);
 const recordedVoiceAudio = new Audio();
 recordedVoiceAudio.preload = 'auto';
 function playLine(includeQuizIntro = false, overrideLine = null, afterSpeech = null) {
