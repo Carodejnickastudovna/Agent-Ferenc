@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Od Eržiky Davidovi",
+  "short_name": "Eržika & David",
+  "description": "Mobilní hra Od Eržiky Davidovi",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111916",
+  "theme_color": "#111916"
+}

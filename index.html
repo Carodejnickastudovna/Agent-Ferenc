@@ -1,4 +1,8 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111916"><title>Agent Ferenc · Velké přeladění</title>
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111916"><title>Od Eržiky Davidovi</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Od Eržiky Davidovi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="assets/bundle-01.js"></script>
 <script src="assets/bundle-02.js"></script>
 <script src="assets/bundle-03.js"></script>
@@ -3834,4 +3838,9 @@ $('restart').onclick = () => {
 render();
 snapshot = JSON.stringify(state);
 updateBack();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
 </script></body></html>
